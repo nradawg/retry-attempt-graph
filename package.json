@@ -1,0 +1,22 @@
+{
+  "name": "retry-attempt-graph",
+  "version": "0.1.0",
+  "description": "Models attempts so a retry, a fallback and a deliberate parallel sample stay distinguishable: group id, ordinal and intent at call time, plus a reconstructor for logs that lost the tag.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc", "prepack": "npm run build", "test": "vitest run" },
+  "keywords": ["llm", "retry", "tracing", "spans", "observability", "cost", "sampling"],
+  "author": "Nick Raddon",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/nradawg/retry-attempt-graph.git" },
+  "engines": { "node": ">=18" },
+  "devDependencies": { "@types/node": "^26.1.2", "typescript": "^5.5.0", "vitest": "^2.0.0" }
+}
