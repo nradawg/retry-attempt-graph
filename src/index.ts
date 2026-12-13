@@ -79,3 +79,5 @@ export {
   type Rollup,
   type RollupOptions,
 } from './rollup.js';
+
+export { fromOtlp, type FromOtlpOptions } from './otlp.js';

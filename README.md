@@ -93,6 +93,20 @@ An attempt is one dispatched call. A request is one result the caller needed. A 
 
 `rollup` returns `requestSuccessRate` and `attemptSuccessRate` together and never one alone, because both are true and publishing either as "success rate" is where the bug is. Cost is split the same way: `intendedCostUnits` is what the caller consumed, `redundantCostUnits` is everything else, and the two always sum to `totalCostUnits` exactly. For a `one-of` group the consumed result is the first one that arrived, not the first one dispatched, since a hedge exists precisely because the later call can finish first.
 
+## Feeding it OTLP JSON
+
+`fromOtlp` turns an OTLP/JSON trace export (an object with `resourceSpans`, an array of them, or a JSONL string with one per line, as the collector's file exporter writes) into the spans `reconstruct` takes. Times come out in milliseconds, status code 2 is an error, and the model is read from `gen_ai.request.model`.
+
+```ts
+import { fromOtlp, reconstruct } from 'retry-attempt-graph';
+
+const spans = fromOtlp(fs.readFileSync('traces.jsonl', 'utf8'), {
+  costAttribute: 'cost.units',              // your own attribute; omitted cost stays zero
+  filter: (s) => s.name.startsWith('chat'), // keep the LLM calls
+});
+const { graph, unresolved } = reconstruct(spans);
+```
+
 ## Known limitations
 
 **Demand cannot be recovered from a trace, at all.** A concurrent set that is not tagged needs a `demandPolicy` or it stays unresolved. This is the largest limitation and it is not fixable inside this module: a five way hedge and a five way fanout write identical spans.
@@ -117,7 +131,7 @@ An attempt is one dispatched call. A request is one result the caller needed. A 
 
 ```bash
 npm install
-npm test   # 93 tests: intent refusals, wave assignment, fallback grouping,
+npm test   # 98 tests: intent refusals, wave assignment, fallback grouping,
            # the three unresolved reasons, and the two naive models failing
 ```
 
